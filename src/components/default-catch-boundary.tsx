@@ -1,5 +1,6 @@
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
+import { captureException } from '@sentry/tanstackstart-react'
 import {
   ErrorComponent,
   Link,
@@ -7,6 +8,7 @@ import {
   useMatch,
   useRouter,
 } from '@tanstack/react-router'
+import { useEffect } from 'react'
 
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
   const router = useRouter()
@@ -15,7 +17,9 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
     select: state => state.id === rootRouteId,
   })
 
-  console.error('DefaultCatchBoundary Error:', error)
+  useEffect(() => {
+    captureException(error)
+  }, [error])
 
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-6 p-4">

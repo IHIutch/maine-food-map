@@ -1,3 +1,4 @@
+import { captureException } from '@sentry/tanstackstart-react'
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { lazy, Suspense, useState } from 'react'
@@ -58,6 +59,7 @@ export const Route = createFileRoute('/')({
   search: {
     middlewares: [stripSearchParams({ view: 'list', city: '', cuisine: '', price: '', openNow: false })],
   },
+  onError: error => captureException(error),
   loader: async () => await getRestaurants(),
   component: PlacesIndex,
   shouldReload: match => match.cause !== 'stay',

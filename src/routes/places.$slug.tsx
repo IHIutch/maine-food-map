@@ -1,3 +1,4 @@
+import { captureException } from '@sentry/tanstackstart-react'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import * as React from 'react'
@@ -75,6 +76,7 @@ const getRestaurantBySlug = createServerFn({ method: 'GET' })
   })
 
 export const Route = createFileRoute('/places/$slug')({
+  onError: error => captureException(error),
   loader: async ({ params }) => {
     const data = await getRestaurantBySlug({ data: { slug: params.slug } })
     if (!data) {

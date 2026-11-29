@@ -70,3 +70,24 @@ pnpm dev
 
 > [!WARNING]
 > You will need to update the `docs/config.json` file (in the project's repo) if you add a new doc page!
+
+## Error monitoring
+
+Browser and Cloudflare Worker errors are reported to the
+[Maine Food Map Sentry project](https://jonathan-hutchison.sentry.io/projects/maine-food-map/).
+The setup follows [Sentry's TanStack Start on Cloudflare guide](https://docs.sentry.io/platforms/javascript/guides/tanstackstart-react/manual-setup/cloudflare/).
+
+Reporting is enabled in production builds, including previews, and disabled in
+`vite dev`. Tracing samples 10% of requests and browser navigations. Session replay
+is disabled. User identity, request bodies, and query parameters are excluded from
+SDK data collection. The public ingestion DSN is in `src/utils/sentry.ts`.
+
+For readable stack traces, set `SENTRY_AUTH_TOKEN` in the CI/build environment to a
+Sentry token with source-map upload permissions for `jonathan-hutchison/maine-food-map`.
+Keep the token out of version control and never prefix it with `VITE_`.
+The Sentry Vite plugin uploads source maps when build credentials are available.
+Builds without the token still work but cannot upload source maps.
+
+To verify ingestion after deployment, trigger a temporary browser exception and a
+server-function exception in a preview, then confirm both appear in Sentry with
+the expected environment. Remove the temporary triggers afterward.

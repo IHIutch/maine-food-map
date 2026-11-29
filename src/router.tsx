@@ -1,8 +1,10 @@
+import * as Sentry from '@sentry/tanstackstart-react'
 import { createRouter } from '@tanstack/react-router'
 
 import { DefaultCatchBoundary } from './components/default-catch-boundary'
 import { NotFound } from './components/not-found'
 import { routeTree } from './routeTree.gen'
+import { sentryOptions } from './utils/sentry'
 
 export function getRouter() {
   const router = createRouter({
@@ -12,6 +14,13 @@ export function getRouter() {
     defaultNotFoundComponent: () => <NotFound />,
     scrollRestoration: true,
   })
+
+  if (!router.isServer && !Sentry.getClient()) {
+    Sentry.init({
+      ...sentryOptions,
+      integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
+    })
+  }
 
   return router
 }

@@ -1,4 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin'
+import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 // import tsConfigPaths from 'vite-tsconfig-paths'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -30,6 +31,12 @@ export default defineConfig({
     // }),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tanstackStart(),
+    sentryTanstackStart({
+      org: 'jonathan-hutchison',
+      project: 'maine-food-map',
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      telemetry: false,
+    }),
     viteReact(),
     tailwindcss(),
   ],
