@@ -1,13 +1,6 @@
 /**
- * Filtering for the places index, in the two shapes that suit each screen:
- *
- *   desktop — a bar of chips, each opening a menu of options with live counts
- *   mobile  — one `Filters (n)` button opening a sheet where edits are staged
- *             and committed with "Show N places", so the list never moves
- *             under your thumb
- *
- * Filters live in the URL, so a filtered view is shareable and the command
- * palette can drop someone straight into one.
+ * Desktop filters use menus with live counts. Mobile filters stage edits in a
+ * sheet and apply them when the user selects "Show N places".
  */
 import { Menu } from '@ark-ui/react/menu'
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -186,7 +179,10 @@ function FilterSheetTrigger({ places, facets, filters, onChange, resultCount, vi
       <div className="flex min-h-14 items-center gap-3 px-4 sm:px-6">
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true })
+            setIsOpen(true)
+          }}
           className={button({ scheme: active > 0 ? 'stone' : 'outline', size: 'sm' })}
         >
           <span className="icon-[material-symbols--tune-rounded] size-4" />
@@ -218,7 +214,7 @@ function FilterSheetTrigger({ places, facets, filters, onChange, resultCount, vi
       <Suspense fallback={null}>
         <BottomSheet isOpen={isOpen} onOpenChange={setIsOpen} label="Filters" size="auto">
           <div className="flex max-h-[75svh] flex-col">
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-4">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-auto px-5 pb-4">
               <div className="flex items-center justify-between pt-1">
                 <p className="font-display text-2xl font-medium text-ink">Filters</p>
                 <button
