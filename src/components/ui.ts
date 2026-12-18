@@ -218,3 +218,30 @@ export const segmentedItem = tv({
     active: false,
   },
 })
+
+/* Rounded input */
+export const input = tv({
+  base: 'w-full rounded-lg border border-ink/20 bg-white px-3.5 py-2.5 font-sans text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:outline-none',
+  variants: {
+    onDark: {
+      true: 'border-white/30 bg-transparent text-white placeholder:text-white/50 focus:border-white',
+    },
+  },
+})
+
+/* Form scaffolding */
+export const formSection = tv({
+  base: 'rounded-2xl border border-stone-200 bg-white p-5 shadow-sm shadow-stone-950/5 sm:p-7',
+})
+
+export const fieldLabel = tv({
+  base: 'mb-2 block font-instrument text-sm font-semibold text-stone-900',
+})
+
+export const fieldHint = tv({
+  base: 'mt-1.5 text-sm leading-5 text-stone-500',
+})
+
+export const fieldError = tv({
+  base: 'mt-1.5 text-sm font-medium text-red-800',
+})

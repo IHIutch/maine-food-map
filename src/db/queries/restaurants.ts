@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, isNotNull, ne } from 'drizzle-orm'
+import { and, asc, desc, eq, exists, isNotNull, ne, or, sql } from 'drizzle-orm'
 
 import { withDb } from '../client'
-import { categories, restaurants } from '../schema'
+import { categories, placeSubmissions, restaurants } from '../schema'
+import { approvedPhotos, submissionsEnabled } from '../submissions'
 
 export function getRestaurantList() {
   return withDb(db => db.select({
@@ -18,20 +19,35 @@ export function getRestaurantList() {
     longitude: restaurants.longitude,
     price_level: restaurants.price_level,
   }).from(restaurants).where(and(
-    isNotNull(restaurants.rating),
+    or(
+      isNotNull(restaurants.rating),
+      submissionsEnabled()
+        ? exists(db.select({ id: placeSubmissions.id }).from(placeSubmissions).where(and(
+            eq(placeSubmissions.restaurant_id, restaurants.id),
+            isNotNull(placeSubmissions.place),
+            eq(placeSubmissions.status, 'approved'),
+          )))
+        : undefined,
+    ),
     eq(restaurants.state, 'ME'),
     isNotNull(restaurants.longitude),
     isNotNull(restaurants.latitude),
-  )).orderBy(desc(restaurants.rating), asc(restaurants.title)))
+  )).orderBy(sql`${restaurants.rating} DESC NULLS LAST`, asc(restaurants.title)))
 }
 
 export async function findFirstBySlug({ slug }: { slug: string }) {
-  return withDb(async db => (await db.query.restaurants.findFirst({
-    where: { slug },
-    // Keep the route's existing result shape; public_id was absent from its Prisma contract.
-    columns: { public_id: false },
-    with: { restaurant_categories: { with: { categories: true } } },
-  })) ?? null)
+  return withDb(async (db) => {
+    const place = await db.query.restaurants.findFirst({
+      where: { slug },
+      // Keep the route's existing result shape; public_id was absent from its Prisma contract.
+      columns: { public_id: false },
+      with: { restaurant_categories: { with: { categories: true } } },
+    })
+    if (!place)
+      return null
+    const communityPhotos = submissionsEnabled() ? await approvedPhotos(db, place.id) : []
+    return { ...place, communityPhotos }
+  })
 }
 
 export function getSitemapRestaurants() {
@@ -71,6 +87,7 @@ export async function findNearest({ id, latitude, longitude, limit = 3 }: {
     rating: restaurants.rating,
     price_level: restaurants.price_level,
     tags: restaurants.tags,
+    opening_hours: restaurants.opening_hours,
     description: restaurants.description,
   }).from(restaurants).where(and(
     ne(restaurants.id, id),

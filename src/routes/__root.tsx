@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { createServerFn } from '@tanstack/react-start'
 import { load, trackPageview } from 'fathom-client'
 import * as React from 'react'
 
@@ -14,6 +15,8 @@ import { DefaultCatchBoundary } from '../components/default-catch-boundary'
 import Footer from '../components/footer'
 import { NotFound } from '../components/not-found'
 import SiteSearch from '../components/site-search'
+import { button } from '../components/ui'
+import { submissionsEnabled } from '../db/submissions'
 import appCss from '../styles/app.css?url'
 import { seo } from '../utils/seo'
 
@@ -45,7 +48,11 @@ function FathomAnalytics() {
   return null
 }
 
+const getSubmissionStatus = createServerFn({ method: 'GET' }).handler(async () => submissionsEnabled())
+
 export const Route = createRootRoute({
+  loader: () => getSubmissionStatus(),
+  staleTime: Infinity,
   head: () => ({
     meta: [
       {
@@ -90,6 +97,7 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const enabled = Route.useLoaderData()
   return (
     <html className="h-full" lang="en">
       <head>
@@ -107,6 +115,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             </Link>
             <div className="flex items-center gap-2 sm:gap-3">
               <SiteSearch />
+              {enabled && (
+                <Link to="/submit" aria-label="Suggest a place" className={button({ className: 'px-3 sm:px-4' })}>
+                  <span aria-hidden className="icon-[material-symbols--add-location-alt-outline-rounded] size-5" />
+                  <span className="hidden sm:inline">Suggest a place</span>
+                </Link>
+              )}
             </div>
           </nav>
           {children}

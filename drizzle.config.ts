@@ -10,7 +10,7 @@ export default defineConfig({
   out: './drizzle',
   introspect: { casing: 'preserve' },
   schemaFilter: ['public'],
-  tablesFilter: ['categories', 'restaurant_categories', 'restaurant_external_data', 'restaurants'],
+  tablesFilter: ['categories', 'restaurant_categories', 'restaurant_external_data', 'restaurants', 'place_submissions'],
   ...(process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL
     ? { dbCredentials: { url: getDatabaseUrl(process.env) } }
     : {}),

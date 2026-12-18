@@ -8,11 +8,14 @@ import { NotFound } from '../components/not-found'
 import PlaceCard from '../components/place-card'
 import { button, tag } from '../components/ui'
 import { findFirstBySlug, findNearest } from '../db/queries/restaurants'
+import { submissionsEnabled } from '../db/submissions'
 import { baseUrl } from '../utils/env'
-import { getIsOpen, getMaineClock } from '../utils/is-open'
+import { getIsOpen, getMaineClock, openingLabel } from '../utils/is-open'
+import { creditLabel } from '../utils/place-submission'
 import { seo } from '../utils/seo'
 import { restaurantSchema } from '../utils/zod/restaurant-schema'
 
+const ContributionForm = React.lazy(() => import('../components/contribution-form'))
 const MapboxCloseup = React.lazy(() => import('../components/mapbox-closeup'))
 
 // Server function to fetch restaurant by slug
@@ -64,6 +67,8 @@ const getRestaurantBySlug = createServerFn({ method: 'GET' })
     return {
       restaurant: {
         ...parsedRestaurant.data,
+        communityPhotos: restaurant.communityPhotos,
+        contributionsEnabled: submissionsEnabled(),
         isOpen: getIsOpen(opening_hours),
         todayHours,
       },
@@ -149,8 +154,8 @@ export const Route = createFileRoute('/places/$slug')({
             : undefined,
           'servesCuisine': restaurant?.restaurant_categories?.map(rc => rc.categories.display_name) || undefined,
           'priceRange': restaurant?.price_level ? '$'.repeat(parseInt(restaurant?.price_level)) : undefined,
-          'image': (restaurant?.photos && restaurant?.photos.length > 0)
-            ? restaurant?.photos.map(photo => photo.url)
+          'image': restaurant?.communityPhotos.length
+            ? restaurant.communityPhotos.map(photo => baseUrl + photo.url)
             : undefined,
         }
       : null
@@ -169,7 +174,7 @@ export const Route = createFileRoute('/places/$slug')({
       scripts: structuredData
         ? [{
             type: 'application/ld+json',
-            children: JSON.stringify(structuredData),
+            children: JSON.stringify(structuredData).replaceAll('<', '\\u003c'),
           }]
         : [],
     }
@@ -178,6 +183,7 @@ export const Route = createFileRoute('/places/$slug')({
 
 function RestaurantPage() {
   const { restaurant, nearby } = Route.useLoaderData()
+  const [adding, setAdding] = React.useState(false)
 
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -186,15 +192,15 @@ function RestaurantPage() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Header */}
         <div className="">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="font-pretrona text-5xl font-semibold tracking-tight">{restaurant?.title}</h1>
-              <div className="mt-5 flex items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 {/* Status */}
                 <span className={tag({ tone: 'status' })}>
-                  {restaurant.isOpen ? 'Open' : 'Closed'}
+                  {openingLabel(restaurant.isOpen)}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {/* Tags */}
                   {(restaurant.tags && restaurant?.tags.length > 0)
                     ? restaurant.tags.map(label => (
@@ -223,17 +229,19 @@ function RestaurantPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {restaurant.phone && (
                 <a className={button({ scheme: 'outline' })} href={`tel:${restaurant.phone}`} target="_blank" rel="noopener noreferrer">
                   <span className="icon-[material-symbols--call] size-4" />
                   <span>{restaurant.phone}</span>
                 </a>
               )}
-              <a className={button({ scheme: 'blueberry' })} href={restaurant.website ?? undefined} target="_blank" rel="noopener noreferrer">
-                <span>View Website</span>
-                <div aria-hidden="true" className="icon-[material-symbols--arrow-forward-rounded] size-4" />
-              </a>
+              {restaurant.website && (
+                <a className={button({ scheme: 'blueberry' })} href={restaurant.website} target="_blank" rel="noopener noreferrer">
+                  <span>View Website</span>
+                  <div aria-hidden="true" className="icon-[material-symbols--arrow-forward-rounded] size-4" />
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -247,6 +255,41 @@ function RestaurantPage() {
               <div className="prose-lg mt-8 max-w-none prose-stone">
                 <p>{restaurant.description}</p>
               </div>
+            )}
+            {restaurant.contributionsEnabled && (
+              <section key={restaurant.slug} className="mt-8 space-y-5 border-t border-stone-200 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-pretrona text-2xl font-semibold">Community photos</h2>
+                  <button type="button" aria-expanded={adding} className={button({ scheme: 'outline' })} onClick={() => setAdding(!adding)}>
+                    <span aria-hidden className="icon-[material-symbols--add-photo-alternate-outline-rounded] size-5" />
+                    {adding ? 'Cancel' : 'Add photos'}
+                  </button>
+                </div>
+                {adding && (
+                  <React.Suspense fallback={<p>Loading photo form…</p>}>
+                    <ContributionForm slug={restaurant.slug} />
+                  </React.Suspense>
+                )}
+                {!adding && !restaurant.communityPhotos.length && (
+                  <p className="text-stone-600">
+                    {`Been here? Share the first photo of ${restaurant.title}.`}
+                  </p>
+                )}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {restaurant.communityPhotos.map(({ url, altText, credit }) => (
+                    <figure key={url}>
+                      <img className="aspect-4/3 w-full rounded-xl object-cover" loading="lazy" src={url} alt={altText} />
+                      {creditLabel(credit) && (
+                        <figcaption className="mt-2 text-sm text-stone-600">
+                          Photo by
+                          {' '}
+                          {credit.link ? <a className="text-blueberry-700 underline" href={credit.link} target="_blank" rel="ugc noopener noreferrer">{creditLabel(credit)}</a> : credit.name}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              </section>
             )}
           </div>
 

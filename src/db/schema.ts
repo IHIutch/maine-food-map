@@ -1,4 +1,6 @@
-import { doublePrecision, foreignKey, index, integer, pgTable, primaryKey, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import { doublePrecision, foreignKey, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+
+import type { Contribution, PlaceSuggestion, SubmittedPhoto } from '../utils/place-submission'
 
 export const categories = pgTable('categories', {
   id: serial().primaryKey(),
@@ -72,4 +74,20 @@ export const restaurant_external_data = pgTable('restaurant_external_data', {
     foreignColumns: [restaurants.id],
     name: 'restaurant_external_data_restaurant_id_fkey',
   }),
+])
+
+export const placeSubmissions = pgTable('place_submissions', {
+  id: uuid().defaultRandom().primaryKey(),
+  restaurant_id: integer().references(() => restaurants.id),
+  place: jsonb().$type<PlaceSuggestion>(),
+  photos: jsonb().$type<SubmittedPhoto[]>().notNull(),
+  credit: jsonb().$type<Contribution['credit']>().notNull(),
+  email: text(),
+  permission: text(),
+  status: text({ enum: ['pending', 'approved', 'rejected'] }).notNull().default('pending'),
+  submitted_at: timestamp({ withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  reviewed_at: timestamp({ withTimezone: true, mode: 'string' }),
+}, table => [
+  index('submission_queue').on(table.status, table.submitted_at),
+  index('submission_place').on(table.restaurant_id),
 ])

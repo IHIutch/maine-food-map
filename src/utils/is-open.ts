@@ -20,16 +20,22 @@ export function getMaineClock(now = new Date()) {
 }
 
 export function getIsOpen(hours: OpeningHours[] | null | undefined, now = new Date()) {
-  if (!hours)
-    return false
+  if (!hours?.length)
+    return null
   const { day, time } = getMaineClock(now)
   const today = hours.find(schedule => schedule.day === day)
   const yesterday = hours.find(schedule => schedule.day === (day + 6) % 7)
   if (yesterday && yesterday.open > yesterday.close && time < yesterday.close)
     return true
-  if (!today || today.open === today.close)
+  if (!today)
+    return null
+  if (today.open === today.close)
     return false
   return today.open < today.close
     ? time >= today.open && time < today.close
     : time >= today.open
+}
+
+export function openingLabel(isOpen: boolean | null) {
+  return isOpen == null ? 'Hours unknown' : isOpen ? 'Open' : 'Closed'
 }

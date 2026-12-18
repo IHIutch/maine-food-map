@@ -33,3 +33,7 @@ Knip discovers TanStack entry points and Drizzle configuration through its plugi
 ## Deployment
 
 `pnpm deploy` deploys the Worker with the existing Wrangler configuration. Build the app first with `pnpm build`. Configure the map key at build time and the direct Postgres URL in the deployment environment.
+
+## Community contributions
+
+[Set up submissions and photo review](docs/community-submissions.md) to enable restaurant suggestions and photo uploads. The feature stays disabled until the database migration, private storage and review secret are configured.

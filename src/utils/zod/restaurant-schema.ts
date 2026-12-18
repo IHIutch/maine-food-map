@@ -20,13 +20,13 @@ const categorySchema = z.object({
 function jsonArray<T extends z.ZodTypeAny>(schema: T) {
   return z.preprocess((value) => {
     if (typeof value === 'string')
-      return JSON.parse(value)
+      return value.trim() ? JSON.parse(value) : []
     return value ?? []
   }, z.array(schema))
 }
 
 function jsonNullableArray<T extends z.ZodTypeAny>(schema: T) {
-  return z.preprocess(value => (typeof value === 'string' ? JSON.parse(value) : value), z.array(schema).nullish())
+  return z.preprocess(value => (typeof value === 'string' ? (value.trim() ? JSON.parse(value) : null) : value), z.array(schema).nullish())
 }
 
 export const restaurantSchema = z.object({

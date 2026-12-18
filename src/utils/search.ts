@@ -17,7 +17,7 @@ export interface PlaceDoc {
   cuisines: string[]
   priceLabel: string | null
   rating: number | null
-  isOpen: boolean
+  isOpen: boolean | null
 }
 
 export interface Facet {

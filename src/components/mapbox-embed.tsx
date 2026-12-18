@@ -1,11 +1,12 @@
 import type { MapRef } from 'react-map-gl/mapbox'
 
 import { Link } from '@tanstack/react-router'
-import 'mapbox-gl/dist/mapbox-gl.css'
 import * as React from 'react'
+import 'mapbox-gl/dist/mapbox-gl.css'
 import Map, { GeolocateControl, Marker, NavigationControl, Popup } from 'react-map-gl/mapbox'
 
 import { clientEnv } from '../utils/env'
+import { openingLabel } from '../utils/is-open'
 
 interface Restaurant {
   id: number
@@ -16,7 +17,7 @@ interface Restaurant {
   review_count?: number | null
   city?: string | null
   tags: string[]
-  isOpen: boolean
+  isOpen: boolean | null
   longitude: number | null
   latitude: number | null
 }
@@ -152,10 +153,10 @@ export default function MapboxEmbed({ places, selectedId, onMarkerClick, isShowi
                 </span>
               ))}
             </div>
-            <span className={`text-xs font-medium ${popupInfo.isOpen ? 'text-green-600' : 'text-red-600'
+            <span className={`text-xs font-medium ${popupInfo.isOpen == null ? 'text-stone-600' : popupInfo.isOpen ? 'text-green-600' : 'text-red-600'
             }`}
             >
-              {popupInfo.isOpen ? 'Open' : 'Closed'}
+              {openingLabel(popupInfo.isOpen)}
             </span>
           </div>
 
