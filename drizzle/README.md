@@ -19,4 +19,8 @@ For an existing database, first verify that its schema matches this baseline. A 
 - `pnpm db:check` checks migration history consistency.
 - `pnpm db:generate` generates migration files from changes to `src/db/schema.ts`. Review the generated SQL before applying it.
 
-The configuration scopes introspection and schema management to the four application tables in `public`. Other tables and schemas are outside this migration's scope. For later introspection, use `pnpm exec drizzle-kit pull --config drizzle.config.ts` without `--init`; it writes generated files locally and does not mark migrations as applied.
+The configuration scopes introspection and schema management to the application tables listed in `drizzle.config.ts`. Other tables and schemas are outside this migration's scope. For later introspection, use `pnpm exec drizzle-kit pull --config drizzle.config.ts` without `--init`; it writes generated files locally and does not mark migrations as applied.
+
+## Community submissions
+
+The [community submissions migration](20261218014328_community_submissions/migration.sql) adds `place_submissions` and two indexes. The original four tables remain unchanged. Review the [setup and access requirements](../docs/community-submissions.md) before enabling submissions.

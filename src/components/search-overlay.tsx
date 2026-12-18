@@ -10,6 +10,7 @@ import { Dialog, Modal, ModalOverlay } from 'react-aria-components'
 import type { PlaceDoc, Range } from '../utils/search'
 import type { Row, SearchSession } from './use-search-session'
 
+import { openingLabel } from '../utils/is-open'
 import { highlight } from '../utils/search'
 import BottomSheet from './bottom-sheet'
 import {
@@ -179,8 +180,8 @@ function SearchPanel({ session, onSelect, onClose, showHints }: PanelProps) {
                             {row.hit.place.priceLabel ? ` · ${row.hit.place.priceLabel}` : ''}
                           </span>
                         </span>
-                        <span className={statusLabel({ isOpen: row.hit.place.isOpen, onDark: active, className: 'shrink-0' })}>
-                          {row.hit.place.isOpen ? 'Open' : 'Closed'}
+                        <span className={statusLabel({ isOpen: row.hit.place.isOpen ?? undefined, onDark: active, className: 'shrink-0' })}>
+                          {openingLabel(row.hit.place.isOpen)}
                         </span>
                       </>
                     )

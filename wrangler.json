@@ -14,5 +14,21 @@
   },
   "assets": {
     "directory": "./dist"
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "mainefoodmap-photos"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "SUBMISSION_LIMIT",
+      "namespace_id": "1817",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    }
+  ]
 }

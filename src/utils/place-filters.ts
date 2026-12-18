@@ -8,7 +8,7 @@ export interface FilterablePlace {
   townSlug: string | null
   cuisineSlugs: string[]
   price_level?: string | null
-  isOpen: boolean
+  isOpen: boolean | null
 }
 
 export interface PlaceFilters {

@@ -2,13 +2,14 @@ import { Link } from '@tanstack/react-router'
 
 import type { RestaurantSchema } from '../utils/zod/restaurant-schema'
 
+import { openingLabel } from '../utils/is-open'
 import { tag } from './ui'
 
 export default function PlaceCard({
   restaurant,
 }: {
   restaurant: Pick<RestaurantSchema, 'slug' | 'title' | 'city' | 'tags' | 'price_level' | 'description'> & {
-    isOpen: boolean
+    isOpen: boolean | null
   }
 }) {
   return (
@@ -17,8 +18,8 @@ export default function PlaceCard({
         <div aria-hidden="true" className="flex size-full items-center justify-center font-pretrona text-6xl text-stone-300">
           {restaurant.title[0]}
         </div>
-        <span className={tag({ tone: 'status', isOpen: restaurant.isOpen, onImage: true, className: 'absolute top-2 right-2' })}>
-          {restaurant.isOpen ? 'Open' : 'Closed'}
+        <span className={tag({ tone: 'status', isOpen: restaurant.isOpen ?? undefined, onImage: true, className: 'absolute top-2 right-2' })}>
+          {openingLabel(restaurant.isOpen)}
         </span>
       </div>
       <div className="mt-2 font-instrument">

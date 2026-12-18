@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml_'
 import { Route as SubmitRouteImport } from './routes/submit'
+import { Route as ApiReviewRouteImport } from './routes/api.review'
+import { Route as ApiSubmissionsRouteImport } from './routes/api.submissions'
 import { Route as PlacesSlugRouteImport } from './routes/places.$slug'
+import { Route as PhotosSubmissionIdPhotoIdRouteImport } from './routes/photos.$submissionId.$photoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,44 +32,94 @@ const SubmitRoute = SubmitRouteImport.update({
   path: '/submit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReviewRoute = ApiReviewRouteImport.update({
+  id: '/api/review',
+  path: '/api/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSubmissionsRoute = ApiSubmissionsRouteImport.update({
+  id: '/api/submissions',
+  path: '/api/submissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlacesSlugRoute = PlacesSlugRouteImport.update({
   id: '/places/$slug',
   path: '/places/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PhotosSubmissionIdPhotoIdRoute =
+  PhotosSubmissionIdPhotoIdRouteImport.update({
+    id: '/photos/$submissionId/$photoId',
+    path: '/photos/$submissionId/$photoId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
+  '/api/review': typeof ApiReviewRoute
+  '/api/submissions': typeof ApiSubmissionsRoute
   '/places/$slug': typeof PlacesSlugRoute
+  '/photos/$submissionId/$photoId': typeof PhotosSubmissionIdPhotoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
+  '/api/review': typeof ApiReviewRoute
+  '/api/submissions': typeof ApiSubmissionsRoute
   '/places/$slug': typeof PlacesSlugRoute
+  '/photos/$submissionId/$photoId': typeof PhotosSubmissionIdPhotoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/sitemap.xml_': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
+  '/api/review': typeof ApiReviewRoute
+  '/api/submissions': typeof ApiSubmissionsRoute
   '/places/$slug': typeof PlacesSlugRoute
+  '/photos/$submissionId/$photoId': typeof PhotosSubmissionIdPhotoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sitemap.xml' | '/submit' | '/places/$slug'
+  fullPaths:
+    | '/'
+    | '/sitemap.xml'
+    | '/submit'
+    | '/api/review'
+    | '/api/submissions'
+    | '/places/$slug'
+    | '/photos/$submissionId/$photoId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sitemap.xml' | '/submit' | '/places/$slug'
-  id: '__root__' | '/' | '/sitemap.xml_' | '/submit' | '/places/$slug'
+  to:
+    | '/'
+    | '/sitemap.xml'
+    | '/submit'
+    | '/api/review'
+    | '/api/submissions'
+    | '/places/$slug'
+    | '/photos/$submissionId/$photoId'
+  id:
+    | '__root__'
+    | '/'
+    | '/sitemap.xml_'
+    | '/submit'
+    | '/api/review'
+    | '/api/submissions'
+    | '/places/$slug'
+    | '/photos/$submissionId/$photoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubmitRoute: typeof SubmitRoute
+  ApiReviewRoute: typeof ApiReviewRoute
+  ApiSubmissionsRoute: typeof ApiSubmissionsRoute
   PlacesSlugRoute: typeof PlacesSlugRoute
+  PhotosSubmissionIdPhotoIdRoute: typeof PhotosSubmissionIdPhotoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,11 +145,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubmitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/review': {
+      id: '/api/review'
+      path: '/api/review'
+      fullPath: '/api/review'
+      preLoaderRoute: typeof ApiReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/submissions': {
+      id: '/api/submissions'
+      path: '/api/submissions'
+      fullPath: '/api/submissions'
+      preLoaderRoute: typeof ApiSubmissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/places/$slug': {
       id: '/places/$slug'
       path: '/places/$slug'
       fullPath: '/places/$slug'
       preLoaderRoute: typeof PlacesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photos/$submissionId/$photoId': {
+      id: '/photos/$submissionId/$photoId'
+      path: '/photos/$submissionId/$photoId'
+      fullPath: '/photos/$submissionId/$photoId'
+      preLoaderRoute: typeof PhotosSubmissionIdPhotoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -106,7 +180,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubmitRoute: SubmitRoute,
+  ApiReviewRoute: ApiReviewRoute,
+  ApiSubmissionsRoute: ApiSubmissionsRoute,
   PlacesSlugRoute: PlacesSlugRoute,
+  PhotosSubmissionIdPhotoIdRoute: PhotosSubmissionIdPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
