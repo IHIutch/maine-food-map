@@ -20,3 +20,9 @@ Visitors can suggest a place at `/submit` or add photos from a restaurant page. 
 ## Smoke test
 
 Use an isolated test database and local bucket. Submit a restaurant without photos and an existing-place contribution with two photos, one missing a description. Confirm that the prompt can be skipped, the pending images are private, and approving only one image publishes its credit and description. Check the new restaurant on the list, map and detail page. Confirm the private email is absent from public pages. Reject another submission and confirm its photo no longer loads.
+
+## Reviewer interface
+
+Open `/admin` and enter the Worker review token. Use HTTPS outside local development. Lock the queue when finished. The page keeps the token in memory and sends it in the Authorization header for review requests and private previews.
+
+The queue shows up to 20 items, oldest first. Select an item to check the proposed listing, photos and public credit. Review each description, add missing alt text, and uncheck photos to exclude them. Switching items discards unsaved edits. For a new place, use **Choose on map** and click the location or enter coordinates directly. **Approve and publish** publishes immediately. **Reject submission** asks for confirmation before discarding the entire batch. Refresh the queue to fetch the next set.
